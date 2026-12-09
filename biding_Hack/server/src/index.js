@@ -10,7 +10,6 @@ import auctionRoutes from './routes/auction.js';
 import { initSocketServer } from './socket/index.js';
 
 const PORT = Number(process.env.PORT || 5000);
-const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
 const RAW_ORIGINS = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
 const ALLOWED_ORIGINS = RAW_ORIGINS.split(',')
   .map((o) => o.trim().replace(/\/+$/, ''))
@@ -37,13 +36,6 @@ const MONGODB_URI =
 const app = express();
 const httpServer = http.createServer(app);
 
-app.use(helmet());
-app.use(
-  cors({
-    origin: CLIENT_ORIGIN,
-    credentials: true,
-  })
-);
 app.use(cors(corsOptions));
 app.options('*', cors(corsOptions));
 app.use(helmet({ crossOriginResourcePolicy: false }));
@@ -65,7 +57,6 @@ app.use((err, _req, res, _next) => {
 
 async function bootstrap() {
   await connectDB(MONGODB_URI);
-  const io = initSocketServer(httpServer, CLIENT_ORIGIN);
   const io = initSocketServer(httpServer, corsOptions);
   app.set('io', io);
 
