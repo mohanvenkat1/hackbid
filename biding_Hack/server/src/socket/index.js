@@ -8,13 +8,9 @@ import {
   AuctionError,
 } from '../services/auctionTransactions.js';
 
-export function initSocketServer(httpServer, clientOrigin) {
+export function initSocketServer(httpServer, corsOptions) {
   const io = new Server(httpServer, {
-    cors: {
-      origin: clientOrigin,
-      methods: ['GET', 'POST'],
-      credentials: true,
-    },
+    cors: corsOptions,
     pingTimeout: 20000,
     pingInterval: 10000,
   });
